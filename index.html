@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聖奧斯定：追尋圓滿喜樂大冒險（完整版）</title>
+    <style>
+        :root {
+            --primary: #3b6998;
+            --primary-dark: #2c5278;
+            --secondary: #f6b93b;
+            --accent: #e58e26;
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+        }
+        body {
+            font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .game-box {
+            background: var(--card);
+            max-width: 700px;
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 3px solid var(--primary);
+        }
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 1.45rem;
+        }
+        .header p {
+            margin: 6px 0 0;
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        .tab-indicator {
+            display: flex;
+            background: #dce4ec;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            color: #64748b;
+            border-bottom: 4px solid transparent;
+        }
+        .tab.active {
+            background: #eef5fb;
+            color: var(--primary);
+            border-bottom-color: var(--secondary);
+        }
+        .progress-bar {
+            height: 6px;
+            background: #e2e8f0;
+            width: 100%;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--secondary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .content {
+            padding: 26px;
+        }
+        .stage-badge {
+            display: inline-block;
+            background: #e1ecf4;
+            color: var(--primary);
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+        }
+        .question {
+            font-size: 1.18rem;
+            font-weight: bold;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+        .sub-hint {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-top: -12px;
+            margin-bottom: 16px;
+        }
+        /* 第一部分：單選題樣式 */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-btn {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 14px 18px;
+            font-size: 1.02rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text);
+            font-family: inherit;
+        }
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #eef5fb;
+            transform: translateY(-2px);
+        }
+        .option-btn.correct {
+            background: #d4edda;
+            border-color: var(--success);
+            color: #155724;
+            font-weight: bold;
+        }
+        .option-btn.wrong {
+            background: #f8d7da;
+            border-color: var(--danger);
+            color: #721c24;
+        }
+
+        /* 第二部分：五種喜樂多選標籤樣式 */
+        .joy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .joy-card {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 12px 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .joy-card:hover {
+            border-color: var(--primary);
+        }
+        .joy-card.selected {
+            background: #e1ecf4;
+            border-color: var(--primary);
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(59, 105, 152, 0.2);
+        }
+        .joy-card.correct-tag {
+            background: #d4edda;
+            border-color: var(--success);
+            color: #155724;
+        }
+        .joy-card.missed-tag {
+            background: #fff3cd;
+            border-color: var(--secondary);
+            color: #856404;
+        }
+        .joy-card.wrong-tag {
+            background: #f8d7da;
+            border-color: var(--danger);
+            color: #721c24;
+        }
+        .checkbox-icon {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #94a3b8;
+            border-radius: 4px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.85rem;
+            background: white;
+            flex-shrink: 0;
+        }
+        .joy-card.selected .checkbox-icon {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .feedback {
+            margin-top: 18px;
+            padding: 16px;
+            border-radius: 10px;
+            background: #fff9e6;
+            border-left: 5px solid var(--secondary);
+            display: none;
+            line-height: 1.6;
+        }
+        .action-btn {
+            margin-top: 18px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1.02rem;
+            border-radius: 8px;
+            cursor: pointer;
+            float: right;
+            font-family: inherit;
+            font-weight: bold;
+        }
+        .action-btn:hover {
+            background: var(--primary-dark);
+        }
+        .submit-btn {
+            background: var(--accent);
+        }
+        .submit-btn:hover {
+            background: #cf7b17;
+        }
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+        }
+        .center-box {
+            text-align: center;
+        }
+        .score-circle {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: var(--secondary);
+            color: var(--text);
+            font-size: 1.9rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 18px;
+            box-shadow: 0 4px 12px rgba(246, 185, 59, 0.4);
+        }
+        .golden-verse {
+            background: #eef5fb;
+            padding: 16px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-weight: bold;
+            color: var(--primary);
+            line-height: 1.6;
+        }
+        .clearfix::after {
+            content: "";
+            clear: both;
+            display: table;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-box">
+    <div class="header">
+        <h1>🌟 聖奧斯定：追尋圓滿喜樂大冒險</h1>
+        <p>宗教科互動挑戰（五年級・第四課）</p>
+    </div>
+    
+    <div class="tab-indicator">
+        <div class="tab active" id="tab-1">第一部：聖奧斯定故事問答</div>
+        <div class="tab" id="tab-2">第二部：喜樂多面睇（分類配對）</div>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <!-- 第一部分：故事問答 -->
+    <div class="content clearfix screen active" id="part1-screen">
+        <span class="stage-badge" id="p1-badge">第 1 題 / 共 5 題</span>
+        <div class="question" id="p1-question">題目載入中...</div>
+        <div class="options" id="p1-options"></div>
+        <div class="feedback" id="p1-feedback"></div>
+        <button class="action-btn" id="p1-next-btn" style="display:none;" onclick="nextP1()">下一題 ➔</button>
+    </div>
+
+    <!-- 過場畫面 -->
+    <div class="content center-box screen" id="transition-screen">
+        <div class="score-circle" id="p1-score-display">100分</div>
+        <h2>🎉 第一部故事問答完成！</h2>
+        <p style="line-height: 1.6; margin-bottom: 24px;">
+            你已經認識了聖奧斯定怎樣從「吃喝玩樂」走向「愛主愛人」的圓滿喜樂！<br>
+            接下來，讓我們進入<strong>第二部【喜樂多面睇】</strong>，看看生活中的不同事情，能為我們帶來哪幾種喜樂吧！
+        </p>
+        <button class="action-btn" style="float:none;" onclick="startPart2()">開始「喜樂多面睇」挑戰 ➔</button>
+    </div>
+
+    <!-- 第二部分：喜樂多面睇（分類配對） -->
+    <div class="content clearfix screen" id="part2-screen">
+        <span class="stage-badge" id="p2-badge">情境 1 / 共 5 題</span>
+        <div class="question" id="p2-question">情境載入中...</div>
+        <div class="sub-hint">💡 提示：同一件事情可以帶來<strong>多於一種</strong>喜樂喔！請點選所有適合的項目：</div>
+        
+        <div class="joy-grid" id="joy-options-grid">
+            <div class="joy-card" data-id="1" onclick="toggleJoy(this)">
+                <span class="checkbox-icon"></span>
+                <span>🍔 1. 物質上的喜樂</span>
+            </div>
+            <div class="joy-card" data-id="2" onclick="toggleJoy(this)">
+                <span class="checkbox-icon"></span>
+                <span>💡 2. 心靈上的喜樂</span>
+            </div>
+            <div class="joy-card" data-id="3" onclick="toggleJoy(this)">
+                <span class="checkbox-icon"></span>
+                <span>🎮 3. 個人的喜樂</span>
+            </div>
+            <div class="joy-card" data-id="4" onclick="toggleJoy(this)">
+                <span class="checkbox-icon"></span>
+                <span>🤝 4. 關愛近人的喜樂</span>
+            </div>
+            <div class="joy-card" data-id="5" onclick="toggleJoy(this)">
+                <span class="checkbox-icon"></span>
+                <span>🙏 5. 與天主交往的喜樂</span>
+            </div>
+        </div>
+
+        <div class="feedback" id="p2-feedback"></div>
+        <button class="action-btn submit-btn" id="p2-submit-btn" onclick="checkP2()">確定答案 ✓</button>
+        <button class="action-btn" id="p2-next-btn" style="display:none;" onclick="nextP2()">下一個情境 ➔</button>
+    </div>
+
+    <!-- 最終成績畫面 -->
+    <div class="content center-box screen" id="result-screen">
+        <div class="score-circle" id="final-total-score">200分</div>
+        <h2 id="final-title">🌟 圓滿喜樂小達人！</h2>
+        <p id="final-msg" style="line-height: 1.6;"></p>
+        <div class="golden-verse">
+            📖 本課金句：「你們在主內應當常常喜樂。」（斐 4:4）<br>
+            <span style="font-size: 0.9rem; font-weight: normal; color: #334155;">試試在這一星期，把喜樂從「物質與自己」擴大到「他人與天主」吧！</span>
+        </div>
+        <button class="action-btn" style="float:none;" onclick="restartAll()">重新玩一次 ↻</button>
+    </div>
+</div>
+
+<script>
+    // 第一部分題庫：聖奧斯定故事
+    const p1Data = [
+        {
+            question: "1. 奧斯定年輕時在奢華之城迦太基學習「演講學」，他當時是怎樣尋找快樂的？",
+            options: [
+                "每天專心祈禱並把零用錢捐給窮人",
+                "沉迷追求吃喝玩樂、金錢、名譽和美色",
+                "只喜歡獨自一人在圖書館看《聖經》"
+            ],
+            answer: 1,
+            explanation: "奧斯定年輕時雖然聰明，但卻以為「物質與感官的享受」就是快樂，結果心靈反而感到很空虛。"
+        },
+        {
+            question: "2. 當奧斯定沉迷享樂、不愛天主時，是誰日夜為他流淚祈禱，希望天主改變他？",
+            options: [
+                "他的母親聖婦莫尼加",
+                "他的演講學老師",
+                "迦太基的市長"
+            ],
+            answer: 0,
+            explanation: "母親莫尼加是一位熱心的天主教徒，她從未放棄過奧斯定，一直用祈禱和愛陪伴他。"
+        },
+        {
+            question: "3. 奧斯定後來遇到哪一位學識淵博的主教，受他言行榜樣感化並引導追尋天主的道理？",
+            options: [
+                "聖伯多祿主教",
+                "聖若望保祿二世",
+                "聖安博主教"
+            ],
+            answer: 2,
+            explanation: "聖安博主教沒有跟奧斯定硬碰硬地辯論，而是用溫和待人的態度和專心祈禱寫作的榜樣吸引了他。"
+        },
+        {
+            question: "4. 有一天，奧斯定獨自在園子的樹下嚎啕大哭，他終於領悟到「最大的喜樂」是甚麼？",
+            options: [
+                "擁有全羅馬最多的財富和別人的讚賞",
+                "明白天主的道理，與天主交往",
+                "成為全城最出名的演講家"
+            ],
+            answer: 1,
+            explanation: "奧斯定發現吃喝玩樂帶來的快樂很短暫，唯有認識天主、明白天主的道理，才能帶來長久而圓滿的喜樂！"
+        },
+        {
+            question: "5. 聖奧斯定受洗並成為主教後，他怎樣在生活中實踐「更大的喜樂」？",
+            options: [
+                "繼續追求個人享樂，不理會別人",
+                "只顧自己祈禱，不再與人接觸",
+                "為各階層的人主持公道、服務近人，並講道及著書讓人認識天主的愛"
+            ],
+            answer: 2,
+            explanation: "他把喜樂從「只關心自己」提升到「關愛近人」和「與天主交往」，更寫下了《懺悔錄》等名著影響後世。"
+        }
+    ];
+
+    // 第二部分題庫：作業 P.7【喜樂多面睇】五個情境
+    const p2Data = [
+        {
+            scenario: "情境 1：【溫習與考試】—— 努力溫習後，考試成績有進步。",
+            correctIds: [2, 3],
+            explanation: "溫習能加強理解、評估學習成果，讓自己進步，屬於<strong>「心靈上的喜樂 (2)」</strong>和<strong>「個人的喜樂 (3)」</strong>。"
+        },
+        {
+            scenario: "情境 2：【學校戶外學習日】—— 在郊外學習新事物，並與同學一起暢談說笑。",
+            correctIds: [2, 3, 4],
+            explanation: "學習新知識帶來<strong>「心靈上的喜樂 (2)」</strong>與<strong>「個人的喜樂 (3)」</strong>；而與同學一起活動、建立友誼，則帶來<strong>「關愛近人的喜樂 (4)」</strong>！"
+        },
+        {
+            scenario: "情境 3：【與家人上茶樓】—— 一家人聚在一起品嚐美味點心，彼此關心聊天。",
+            correctIds: [1, 2, 3, 4, 5],
+            explanation: "這件事包羅萬有！吃到美食是<strong>「物質上的喜樂 (1)」</strong>；自己開心是<strong>「個人的喜樂 (3)」</strong>；與家人共聚、彼此關愛帶來<strong>「心靈上 (2)」</strong>和<strong>「關愛近人的喜樂 (4)」</strong>；懂得感恩天主賜予家人和美食，更是<strong>「與天主交往的喜樂 (5)」</strong>！"
+        },
+        {
+            scenario: "情境 4：【參與義工服務】—— 探訪長者並為他們表演，看見長者笑得很開心。",
+            correctIds: [2, 4, 5],
+            explanation: "看見服務對象開心、覺得自己能做有意義的事，帶來<strong>「心靈上的喜樂 (2)」</strong>與<strong>「關愛近人的喜樂 (4)」</strong>；實踐耶穌愛人的教導，也讓我們體驗<strong>「與天主交往的喜樂 (5)」</strong>！"
+        },
+        {
+            scenario: "情境 5：【參加聖誕祈禱會】—— 聆聽《聖經》中耶穌誕生的故事，一起唱聖詩祈禱。",
+            correctIds: [2, 4, 5],
+            explanation: "明白耶穌為我們誕生、與主交往帶來<strong>「心靈上的喜樂 (2)」</strong>和<strong>「與天主交往的喜樂 (5)」</strong>；大家一起祈禱分享愛，也充滿<strong>「關愛近人的喜樂 (4)」</strong>！"
+        }
+    ];
+
+    let p1Index = 0;
+    let p1Score = 0;
+    let p2Index = 0;
+    let p2Score = 0;
+    let p2Submitted = false;
+
+    function switchScreen(screenId) {
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        document.getElementById(screenId).classList.add("active");
+    }
+
+    // --- 第一部分邏輯 ---
+    function loadP1() {
+        const q = p1Data[p1Index];
+        document.getElementById("p1-badge").innerText = `第一部：第 ${p1Index + 1} 題 / 共 ${p1Data.length} 題`;
+        document.getElementById("p1-question").innerText = q.question;
+        document.getElementById("progress").style.width = ((p1Index / p1Data.length) * 50) + "%";
+
+        const optionsDiv = document.getElementById("p1-options");
+        optionsDiv.innerHTML = "";
+        q.options.forEach((opt, idx) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = opt;
+            btn.onclick = () => checkP1(idx, btn);
+            optionsDiv.appendChild(btn);
+        });
+
+        document.getElementById("p1-feedback").style.display = "none";
+        document.getElementById("p1-next-btn").style.display = "none";
+    }
+
+    function checkP1(selectedIdx, btn) {
+        const q = p1Data[p1Index];
+        const allBtns = document.querySelectorAll("#p1-options .option-btn");
+        allBtns.forEach(b => b.disabled = true);
+
+        const fb = document.getElementById("p1-feedback");
+        if (selectedIdx === q.answer) {
+            btn.classList.add("correct");
+            p1Score += 20;
+            fb.innerHTML = "🎉 <strong>答對了！</strong>" + q.explanation;
+        } else {
+            btn.classList.add("wrong");
+            allBtns[q.answer].classList.add("correct");
+            fb.innerHTML = "💡 <strong>差一點點！</strong>" + q.explanation;
+        }
+        fb.style.display = "block";
+        const nextBtn = document.getElementById("p1-next-btn");
+        nextBtn.innerText = (p1Index === p1Data.length - 1) ? "完成第一部 ➔" : "下一題 ➔";
+        nextBtn.style.display = "inline-block";
+    }
+
+    function nextP1() {
+        p1Index++;
+        if (p1Index < p1Data.length) {
+            loadP1();
+        } else {
+            document.getElementById("progress").style.width = "50%";
+            document.getElementById("p1-score-display").innerText = p1Score + " 分";
+            switchScreen("transition-screen");
+        }
+    }
+
+    // --- 第二部分邏輯 ---
+    function startPart2() {
+        document.getElementById("tab-1").classList.remove("active");
+        document.getElementById("tab-2").classList.add("active");
+        switchScreen("part2-screen");
+        loadP2();
+    }
+
+    function loadP2() {
+        p2Submitted = false;
+        const item = p2Data[p2Index];
+        document.getElementById("p2-badge").innerText = `第二部：情境 ${p2Index + 1} / 共 ${p2Data.length} 題`;
+        document.getElementById("p2-question").innerText = item.scenario;
+        document.getElementById("progress").style.width = (50 + (p2Index / p2Data.length) * 50) + "%";
+
+        document.querySelectorAll(".joy-card").forEach(card => {
+            card.className = "joy-card";
+            card.querySelector(".checkbox-icon").innerText = "";
+        });
+
+        document.getElementById("p2-feedback").style.display = "none";
+        document.getElementById("p2-submit-btn").style.display = "inline-block";
+        document.getElementById("p2-next-btn").style.display = "none";
+    }
+
+    function toggleJoy(card) {
+        if (p2Submitted) return;
+        card.classList.toggle("selected");
+        const icon = card.querySelector(".checkbox-icon");
+        icon.innerText = card.classList.contains("selected") ? "✓" : "";
+    }
+
+    function checkP2() {
+        const selectedCards = document.querySelectorAll(".joy-card.selected");
+        if (selectedCards.length === 0) {
+            alert("請至少選擇一種喜樂喔！");
+            return;
+        }
+        p2Submitted = true;
+        const item = p2Data[p2Index];
+        const selectedIds = Array.from(selectedCards).map(c => parseInt(c.dataset.id));
+
+        let isExactMatch = (selectedIds.length === item.correctIds.length) &&
+                           selectedIds.every(id => item.correctIds.includes(id));
+
+        // 標示各選項狀態
+        document.querySelectorAll(".joy-card").forEach(card => {
+            const id = parseInt(card.dataset.id);
+            const isSelected = selectedIds.includes(id);
+            const isCorrect = item.correctIds.includes(id);
+
+            if (isSelected && isCorrect) {
+                card.classList.add("correct-tag");
+            } else if (!isSelected && isCorrect) {
+                card.classList.add("missed-tag");
+                card.querySelector(".checkbox-icon").innerText = "!";
+            } else if (isSelected && !isCorrect) {
+                card.classList.add("wrong-tag");
+                card.querySelector(".checkbox-icon").innerText = "✕";
+            }
+        });
+
+        const fb = document.getElementById("p2-feedback");
+        if (isExactMatch) {
+            p2Score += 20;
+            fb.innerHTML = "🎉 <strong>完全正確！觀察力真敏銳！</strong><br>" + item.explanation;
+        } else {
+            // 部分答對給一半鼓勵分
+            const rightCount = selectedIds.filter(id => item.correctIds.includes(id)).length;
+            if (rightCount > 0) p2Score += 10;
+            fb.innerHTML = "💡 <strong>老師解說（黃色框為漏選的喜樂）：</strong><br>" + item.explanation;
+        }
+
+        fb.style.display = "block";
+        document.getElementById("p2-submit-btn").style.display = "none";
+        const nextBtn = document.getElementById("p2-next-btn");
+        nextBtn.innerText = (p2Index === p2Data.length - 1) ? "查看總成績 🏆" : "下一個情境 ➔";
+        nextBtn.style.display = "inline-block";
+    }
+
+    function nextP2() {
+        p2Index++;
+        if (p2Index < p2Data.length) {
+            loadP2();
+        } else {
+            showFinalResult();
+        }
+    }
+
+    function showFinalResult() {
+        document.getElementById("progress").style.width = "100%";
+        switchScreen("result-screen");
+        const total = p1Score + p2Score;
+        document.getElementById("final-total-score").innerText = total + " 分";
+
+        const title = document.getElementById("final-title");
+        const msg = document.getElementById("final-msg");
+
+        if (total >= 180) {
+            title.innerText = "🌟 滿分級・圓滿喜樂小聖師！";
+            msg.innerText = `太厲害了！你在第一部獲得 ${p1Score} 分，第二部獲得 ${p2Score} 分！你不但熟悉聖奧斯定的故事，還懂得在生活中發掘不同層次的喜樂！`;
+        } else if (total >= 120) {
+            title.innerText = "👏 做得好！喜樂探索家！";
+            msg.innerText = `你在第一部獲得 ${p1Score} 分，第二部獲得 ${p2Score} 分！記住喔：同一件生活小事，只要我們懂得關心別人並感謝天主，就能收穫更大的喜樂！`;
+        } else {
+            title.innerText = "📖 繼續加油！再探索一次吧！";
+            msg.innerText = `你在第一部獲得 ${p1Score} 分，第二部獲得 ${p2Score} 分。有空可以翻開課本第 27-29 頁和作業第 7 頁重溫一下，再來挑戰滿分吧！`;
+        }
+    }
+
+    function restartAll() {
+        p1Index = 0;
+        p1Score = 0;
+        p2Index = 0;
+        p2Score = 0;
+        document.getElementById("tab-2").classList.remove("active");
+        document.getElementById("tab-1").classList.add("active");
+        switchScreen("part1-screen");
+        loadP1();
+    }
+
+    loadP1();
+</script>
+
+</body>
+</html>
